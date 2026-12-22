@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Much Pooling Across a Noisy Geographic Hierarchy Helps Each Level</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>How Much Pooling Across a Noisy Geographic Hierarchy Helps Each Level</h1>
+<p>On a synthetic three-level tree with Gaussian noise at every node, the demo measures how much variance is left when each estimate pools every measurement in the tree, across budget splits and fanouts.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Ghazi et al., Denoising the US Census: Succinct block hierarchical regression (arXiv:2603.10099).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A small three-level tree (one root, 8 middle nodes, C leaves each) gets independent Gaussian noise on every node count. The share of the privacy budget given to the leaf level is varied from 0.1 to 0.9, and the fanout C ranges over 2, 5, 10 and 50. For each setting the code computes the exact variance of a generalized least squares estimate that uses every measurement in the tree. It divides that by the variance of the node&#x27;s own measurement, for both leaves and middle-level totals. A Monte Carlo run (2000 trials, fixed seed) checks the exact numbers at three budget splits. The output is a printed summary, results/results.json and a two-panel black and white figure. This is a toy illustration on synthetic data only.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>Leaf variance ratio, 2 children, leaf share 0.5</td><td>0.725</td></tr><tr><td>Leaf variance ratio, 50 children, leaf share 0.5</td><td>0.9807</td></tr><tr><td>Middle variance ratio, 2 children, leaf share 0.5</td><td>0.45</td></tr><tr><td>Middle variance ratio, 50 children, leaf share 0.5</td><td>0.8552</td></tr><tr><td>Leaf variance ratio, 10 children, leaf share 0.2</td><td>0.9042</td></tr><tr><td>Middle variance ratio, 10 children, leaf share 0.8</td><td>0.4989</td></tr><tr><td>Exact leaf ratio, 10 children, leaf share 0.5</td><td>0.9149</td></tr><tr><td>Simulated leaf ratio, 10 children, leaf share 0.5</td><td>0.9142</td></tr><tr><td>Exact middle ratio, 10 children, leaf share 0.5</td><td>0.7428</td></tr><tr><td>Simulated middle ratio, 10 children, leaf share 0.5</td><td>0.7401</td></tr><tr><td>Monte Carlo trials (count)</td><td>2000</td></tr><tr><td>Random seed used for the simulation</td><td>20261222</td></tr></table>
+<ul><li>In this toy tree with the leaf level getting a 0.5 share of the budget and 2 children per middle node, pooling all measurements brought the leaf variance ratio to 0.725 and the middle-level ratio to 0.450.</li><li>As the number of children per node grew to 50, the gain shrank. The leaf ratio rose to 0.981 and the middle ratio rose to 0.855.</li><li>With 10 children per node, raising the leaf share from 0.2 to 0.8 moved the middle-level ratio from 0.847 down to 0.499, while the leaf ratio changed only from 0.904 to 0.940.</li><li>A Monte Carlo check with 2000 trials closely matched the exact values (for example, middle ratio 0.743 exact and 0.740 simulated at share 0.5), and the closed form matched a dense GLS inverse to within 3.6e-15.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>This is a toy illustration on synthetic data the code generates, with one small tree shape (1 root, 8 middle nodes) and Gaussian noise only. It uses none of the paper&#x27;s data.</li><li>The Monte Carlo check uses a single fixed seed and only three budget splits at one fanout, so it is a sanity check, not a broad study.</li><li>It is not a test or reproduction of the paper&#x27;s method or results. It only illustrates the general idea of pooling across levels.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>Budget splits across levels when every measurement in the hierarchy is pooled</strong>. On synthetic multi-level geographies, how should a fixed privacy budget be split across levels when every measurement is pooled? How much does that best split move once nonnegativity is enforced on small counts?</p>
+<ol><li>Week 1: extend the toy to unbalanced trees with several queries per node, checking exact variances against simulation.</li><li>Week 2: map pooled error per level across budget splits and fanouts, and find where each level&#x27;s error is lowest.</li><li>Week 3: add a simple nonnegativity projection on sparse synthetic counts and measure the bias and variance it adds per level.</li><li>Week 4: summarize which budget splits stay good under the constraint step, in a short write-up with code.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/hierarchy-pooling-variance-toy-0099">https://github.com/aarushkandukoori/hierarchy-pooling-variance-toy-0099</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
